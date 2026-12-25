@@ -24,7 +24,6 @@ onunhandledrejection = e => e.preventDefault();
       }
     }
   }
-
   omnibox.onInputChanged.addListener((q, suggest) => {
     omnibox.setDefaultSuggestion({ description: q + " - pedigreequery" });
     let hosts = [
@@ -44,7 +43,6 @@ onunhandledrejection = e => e.preventDefault();
     );
     return suggest(hosts);
   });
-
   omnibox.onInputEntered.addListener(q => {
     let index = q.indexOf(" - ");
     return index < 0
@@ -60,7 +58,6 @@ onunhandledrejection = e => e.preventDefault();
                            q === "o" ? 7 : 0
         );
   });
-
   contextMenus.onClicked.addListener(({ menuItemId, selectionText }, { index }) =>
     ++index
       ? f(selectionText, menuItemId, index)
@@ -68,7 +65,6 @@ onunhandledrejection = e => e.preventDefault();
           f(selectionText, menuItemId, tabs[0].id)
         )
   );
-
   runtime.onInstalled.addListener(() => {
     let i = 8;
     while (
