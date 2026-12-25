@@ -1,7 +1,7 @@
 onunhandledrejection = e => e.preventDefault();
 {
   let { contextMenus, omnibox, runtime, tabs } = chrome;
-  let f = async (_qs, id, index, url) => {
+  let f = (_qs, id, index, url) => {
     let qs = _qs.normalize("NFKD").normalize("NFC").split(/[,、]/);
     let len = qs.length;
     let i = 0;
@@ -19,7 +19,9 @@ onunhandledrejection = e => e.preventDefault();
             id == 0 ? "https://www.pedigreequery.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h=" :
                       "https://www.allbreedpedigree.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h="
           ) + q.replace(/[^a-zA-Z+-]/g, "");
-        await (index || i ? tabs.create({ url, index, active: len === 1 }) : tabs.update({ url }));
+        index || i
+          ? tabs.create({ url, index, active: len === 1 })
+          : tabs.update({ url });
         ++i;
       }
     }
