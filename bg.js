@@ -49,19 +49,19 @@ onunhandledrejection = e => e.preventDefault();
   });
   omnibox.onInputEntered.addListener(q => {
     tabs.query({ active: !0, currentWindow: !0 }, ts =>
-      f(q, menuId, ts[0].index, 1)
+      f(q, $0, ts[0].index, 1)
     );
-    let p = q.indexOf(" - ");
-    let menuId =
-       p < 0 ? 0 :
-      (p = q[p + 4], q = q.slice(0, p), p)
-         === "q" ? 1 :
-       p === "e" ? 2 :
-       p === "b" ? 3 :
-       p === "t" ? 4 :
-       p === "p" ? 5 :
-       p === "l" ? 6 :
-       p === "o" ? 7 : 0;
+    let $0 = q.indexOf(" - ");
+    return $0 =
+      $0 < 0 ? 0 :
+      (q = q.slice(0, ($0 = q[$0 + 4])), $0)
+          === "q" ? 1 :
+       $0 === "e" ? 2 :
+       $0 === "b" ? 3 :
+       $0 === "t" ? 4 :
+       $0 === "p" ? 5 :
+       $0 === "l" ? 6 :
+       $0 === "o" ? 7 : 0;
   });
   contextMenus.onClicked.addListener(({ menuItemId, selectionText }, { index }) =>
     index < 0
