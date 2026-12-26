@@ -1,29 +1,31 @@
 onunhandledrejection = e => e.preventDefault();
 {
   let { contextMenus, omnibox, runtime, tabs } = chrome;
-  let f = (_qs, id, index, url) => {
+  let f = (_qs, menuId, index, isOmni) => {
     let qs = _qs.normalize("NFKD").normalize("NFC").split(/[,、]/);
     let len = qs.length;
+    let counter = 0;
     let i = 0;
     while (i < len) {
       let q = qs[i].trim().replaceAll(" ", "+");
       if (q) {
-        url =
-          (id == 2 || id != 3 && id != 4 && q[0] > "぀") ? "https://db.netkeiba.com/horse/list.html?match=m&word=" + q :
-          id == 3 ? "https://www.jbis.or.jp/horse/result/?sid=horse&match=exact&keyword=" + q :
-          id == 4 ? "https://www.studbook.jp/users/ja/SearchBameiList?initial_forward=" + q.replace(/（.*/, "") :
+        let url =
+          (menuId == 2 || menuId != 3 && menuId != 4 && q[0] > "぀") ? "https://db.netkeiba.com/horse/list.html?match=m&word=" + q :
+          menuId == 3 ? "https://www.jbis.or.jp/horse/result/?sid=horse&match=exact&keyword=" + q :
+          menuId == 4 ? "https://www.studbook.jp/users/ja/SearchBameiList?initial_forward=" + q.replace(/（.*/, "") :
           (
-            id == 1 ? "https://www.equibase.com/favicon.ico#" :
-            id == 5 ? "https://sporthorse-data.com/search/pedigree?keys=" :
-            id == 7 ? "https://www.horsetelex.com/horses/search?name=" :
-            id == 0 ? "https://www.pedigreequery.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h=" :
-                      "https://www.allbreedpedigree.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h="
+            menuId == 1 ? "https://www.equibase.com/favicon.ico#" :
+            menuId == 5 ? "https://sporthorse-data.com/search/pedigree?keys=" :
+            menuId == 7 ? "https://www.horsetelex.com/horses/search?name=" :
+            menuId == 0 ? "https://www.pedigreequery.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h=" :
+                          "https://www.allbreedpedigree.com/index.php?query_type=check&search_bar=horse&g=5&inbred=Standard&h="
           ) + q.replace(/[^a-zA-Z+-]/g, "");
-        index || i
-          ? tabs.create({ url, index, active: len === 1 })
-          : tabs.update({ url });
-        ++i;
+        isOmni && !counter
+          ? tabs.update({ url })
+          : tabs.create({ url, index: ++index, active: len === 1 })
+        ++counter;
       }
+      ++i;
     }
   }
   omnibox.onInputChanged.addListener((q, suggest) => {
@@ -46,26 +48,27 @@ onunhandledrejection = e => e.preventDefault();
     return suggest(hosts);
   });
   omnibox.onInputEntered.addListener(q => {
-    let index = q.indexOf(" - ");
-    return index < 0
-      ? f(q, 0)
-      : f(
-          q.slice(0, index),
-          (q = q[index + 4]) === "q" ? 1 :
-                           q === "e" ? 2 :
-                           q === "b" ? 3 :
-                           q === "t" ? 4 :
-                           q === "p" ? 5 :
-                           q === "l" ? 6 :
-                           q === "o" ? 7 : 0
-        );
+    tabs.query({ active: !0, currentWindow: !0 }, ts =>
+      f(q, menuId, ts[0].index, 1)
+    );
+    let p = q.indexOf(" - ");
+    let menuId =
+       p < 0 ? 0 :
+      (p = q[p + 4], q = q.slice(0, p), p)
+         === "q" ? 1 :
+       p === "e" ? 2 :
+       p === "b" ? 3 :
+       p === "t" ? 4 :
+       p === "p" ? 5 :
+       p === "l" ? 6 :
+       p === "o" ? 7 : 0;
   });
   contextMenus.onClicked.addListener(({ menuItemId, selectionText }, { index }) =>
-    ++index
-      ? f(selectionText, menuItemId, index)
-      : tabs.query({ active: !0, currentWindow: !0 }, tabs =>
-          f(selectionText, menuItemId, tabs[0].id)
-        )
+    index < 0
+      ? tabs.query({ active: !0, currentWindow: !0 }, ts =>
+        f(selectionText, menuItemId, ts[0].index)
+      )
+      : f(selectionText, menuItemId, index)
   );
   runtime.onInstalled.addListener(() => {
     let i = 8;
