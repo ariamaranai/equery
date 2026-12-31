@@ -7,7 +7,7 @@ onunhandledrejection = e => e.preventDefault();
     let counter = 0;
     let i = 0;
     while (i < len) {
-      let q = qs[i].trim().replaceAll(" ", "+");
+      let q = qs[i].trim().replaceAll('"', "").replaceAll(" ", "+");
       if (q) {
         let url =
           (menuId == 2 || menuId != 3 && menuId != 4 && q[0] > "぀") ? "https://db.netkeiba.com/horse/list.html?match=m&word=" + q :
