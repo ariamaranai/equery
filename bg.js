@@ -72,24 +72,24 @@ onunhandledrejection = e => e.preventDefault();
       : f(selectionText, menuItemId, index)
   );
   runtime.onInstalled.addListener(() => {
+    let title = [
+      "%s - horsetelex",
+      "%s - allpedigree",
+      "%s - sporthorse",
+      "%s - studbook",
+      "%s - jbis",
+      "%s - netkeiba",
+      "%s - equibase",
+      "%s - pedigreequery"
+    ];
     let i = 8;
     while (
       contextMenus.create({
-        title: [
-          "%s - horsetelex",
-          "%s - allpedigree",
-          "%s - sporthorse",
-          "%s - studbook",
-          "%s - jbis",
-          "%s - netkeiba",
-          "%s - equibase",
-          "%s - pedigreequery"
-        ][--i],
+        title: title[--i],
         id: "76543210"[i],
         contexts: ["selection"]
       }),
       i
     );
-    return;
   });
 }
